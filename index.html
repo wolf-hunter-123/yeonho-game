@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>조연호와 둘이 놀기</title>
+<style>
+  :root{
+    --bg1:#ffd1e6;
+    --bg2:#ffe9f3;
+    --card:#fff7fb;
+    --line:#ff8fc4;
+    --txt:#2b0a1a;
+    --muted:#7a294a;
+
+    --btn:#ff4fa1;
+    --btn2:#ff77b7;
+    --btnText:#fff;
+
+    --shadow: 0 10px 30px rgba(255, 79, 161, 0.22);
+  }
+
+  body{
+    margin:0;
+    font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    color:var(--txt);
+    background:
+      radial-gradient(900px 500px at 20% 10%, var(--bg2), transparent 70%),
+      radial-gradient(900px 500px at 80% 20%, #fff1f8, transparent 70%),
+      linear-gradient(180deg, var(--bg1), var(--bg2));
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+
+  /* 하트 배경 */
+  .hearts{
+    position:fixed; inset:0;
+    pointer-events:none;
+    opacity:0.22;
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(255,79,161,.25) 0 2px, transparent 3px),
+      radial-gradient(circle at 60% 70%, rgba(255,79,161,.18) 0 2px, transparent 3px),
+      radial-gradient(circle at 80% 20%, rgba(255,79,161,.20) 0 2px, transparent 3px);
+    filter: blur(0.2px);
+  }
+
+  .wrap{max-width:860px;margin:0 auto;padding:16px}
+  .title{
+    font-size:26px;font-weight:900;margin:6px 0 12px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .title .heart{font-size:22px}
+
+  .card{
+    background:var(--card);
+    border:2px solid rgba(255,143,196,0.55);
+    border-radius:18px;
+    padding:14px;
+    margin:12px 0;
+    box-shadow: var(--shadow);
+    position:relative;
+    overflow:hidden;
+  }
+  .card:before{
+    content:"";
+    position:absolute; inset:-2px;
+    background: radial-gradient(700px 300px at 20% 0%, rgba(255,79,161,.10), transparent 60%);
+    pointer-events:none;
+  }
+
+  .imgBox{
+    width:100%;
+    aspect-ratio: 16/9;
+    background:#fff0f7;
+    border:2px solid rgba(255,143,196,0.6);
+    border-radius:18px;
+    overflow:hidden;
+    position:relative;
+  }
+  .imgBox img{width:100%;height:100%;object-fit:cover;display:block}
+
+  .text{
+    white-space:pre-line;
+    font-size:17px;
+    line-height:1.65;
+    margin-top:12px;
+    position:relative;
+    z-index:1;
+  }
+
+  .choices{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    margin-top:14px;
+    position:relative;
+    z-index:1;
+  }
+  button{
+    border:0;
+    background: linear-gradient(180deg, var(--btn), var(--btn2));
+    color:var(--btnText);
+    padding:12px 14px;
+    border-radius:16px;
+    cursor:pointer;
+    font-size:16px;
+    font-weight:800;
+    text-align:left;
+    box-shadow: 0 8px 18px rgba(255,79,161,0.25);
+  }
+  button:hover{filter:brightness(1.02)}
+  button:active{transform:translateY(1px)}
+
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;position:relative;z-index:1}
+  input{
+    width:100%;
+    max-width:320px;
+    border:2px solid rgba(255,143,196,0.7);
+    background:#fff;
+    color:var(--txt);
+    padding:10px 12px;
+    border-radius:14px;
+    font-size:15px;
+    outline:none;
+    box-shadow: 0 8px 18px rgba(255,79,161,0.10);
+  }
+  input:focus{border-color:#ff4fa1}
+
+  .muted{color:var(--muted);font-size:13px;line-height:1.4;position:relative;z-index:1}
+  .badge{
+    display:inline-block;
+    padding:3px 10px;
+    border:2px solid rgba(255,143,196,0.65);
+    border-radius:999px;
+    background:#fff;
+    font-size:12px;
+    font-weight:800;
+    color:#9b1a51;
+  }
+
+  /* 브금 */
+  .bgmBar{
+    display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+    margin-top:10px;
+  }
+  .bgmBtn{
+    width:auto; text-align:center; font-weight:900;
+  }
+
+  /* 게임오버 빨간 오버레이 */
+  .overlay{
+    position:fixed; inset:0;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+    z-index:50;
+    background: rgba(120, 0, 0, 0.68);
+    backdrop-filter: blur(2px);
+  }
+  .overlay .panel{
+    max-width:720px; width:100%;
+    background: rgba(20, 0, 0, 0.62);
+    border: 2px solid rgba(255, 60, 60, 0.55);
+    border-radius:18px;
+    padding:18px;
+    box-shadow: 0 14px 40px rgba(0,0,0,0.35);
+    color:#fff;
+  }
+  .overlay .panel h3{margin:0 0 10px;font-size:24px}
+  .overlay .panel p{margin:0;white-space:pre-line;line-height:1.6}
+  .overlay .panel .row{margin-top:14px}
+</style>
+</head>
+<body>
+<div class="hearts"></div>
+
+<div class="wrap">
+  <div class="title"><span class="heart">💗</span>조연호와 둘이 놀기<span class="heart">💗</span></div>
+
+  <div class="card">
+    <div class="imgBox"><img id="portrait" alt="연호" /></div>
+
+    <div class="bgmBar">
+      <span class="badge">BGM</span>
+      <button class="bgmBtn" id="bgmToggle">▶︎ 브금 켜기</button>
+      <span class="muted">assets/bgm.mp3 있으면 재생됨 (자동재생은 브라우저가 막을 수 있어서 버튼으로 켬)</span>
+      <audio id="bgm" loop preload="auto" src="assets/bgm.mp3"></audio>
+    </div>
+
+    <div id="story" class="text"></div>
+    <div id="choices" class="choices"></div>
+    <div id="footer" class="muted" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<!-- 게임오버 오버레이 -->
+<div class="overlay" id="overlay">
+  <div class="panel">
+    <h3 id="ovTitle">OUT</h3>
+    <p id="ovText"></p>
+    <div class="row">
+      <button id="ovRetry">다시하기</button>
+      <button id="ovClose">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const IMG = {
+    happy:  "assets/happy.jpg",
+    normal: "assets/normal.jpg",
+    angry:  "assets/angry.jpg",
+  };
+
+  const portrait = document.getElementById("portrait");
+  const storyEl = document.getElementById("story");
+  const choicesEl = document.getElementById("choices");
+  const footerEl = document.getElementById("footer");
+
+  const overlay = document.getElementById("overlay");
+  const ovTitle = document.getElementById("ovTitle");
+  const ovText = document.getElementById("ovText");
+  const ovRetry = document.getElementById("ovRetry");
+  const ovClose = document.getElementById("ovClose");
+
+  // BGM
+  const bgm = document.getElementById("bgm");
+  const bgmToggle = document.getElementById("bgmToggle");
+  let bgmOn = false;
+  bgmToggle.addEventListener("click", async () => {
+    try{
+      if(!bgmOn){
+        await bgm.play();
+        bgmOn = true;
+        bgmToggle.textContent = "⏸ 브금 끄기";
+      } else {
+        bgm.pause();
+        bgmOn = false;
+        bgmToggle.textContent = "▶︎ 브금 켜기";
+      }
+    } catch(e){
+      // 파일이 없거나 브라우저 정책으로 막힘
+      footerEl.textContent = "브금이 재생이 안 됨: assets/bgm.mp3 파일이 있는지 확인하거나, 브라우저에서 소리 허용해줘.";
+    }
+  });
+
+  let playerName = "";
+
+  function setImage(key){ portrait.src = IMG[key]; }
+  function setText(t){ storyEl.textContent = t; }
+  function setFooter(t){ footerEl.textContent = t || ""; }
+  function setChoices(list){
+    choicesEl.innerHTML = "";
+    list.forEach(c => {
+      const b = document.createElement("button");
+      b.textContent = c.label;
+      b.onclick = c.onClick;
+      choicesEl.appendChild(b);
+    });
+  }
+
+  function showNameScreen(){
+    setImage("normal");
+    setText("이름 입력해.\n(안 쓰면 진행 안 됨)");
+    setFooter("※ 이름은 대사에 그대로 박힘.");
+    choicesEl.innerHTML = "";
+
+    const row = document.createElement("div");
+    row.className = "row";
+
+    const input = document.createElement("input");
+    input.placeholder = "이름 입력";
+    input.maxLength = 12;
+
+    const startBtn = document.createElement("button");
+    startBtn.textContent = "START 💞";
+    startBtn.onclick = () => {
+      const v = (input.value || "").trim();
+      if(!v){
+        setFooter("이름부터 치라니까? ㅋㅋ");
+        return;
+      }
+      playerName = v;
+      overlay.style.display = "none";
+      scene1_intro();
+    };
+
+    row.appendChild(input);
+    row.appendChild(startBtn);
+    choicesEl.appendChild(row);
+  }
+
+  function scene1_intro(){
+    setImage("normal");
+    setFooter("");
+    setText(
+      "연호는 또 호구처럼 집 앞까지 데리러 와줬다.\n\n" +
+      "연호: \"" + playerName + " !! 오늘 술 안 마실거디!!\""
+    );
+
+    setChoices([
+      {
+        label: "마실건데 ㅋㅋ",
+        onClick: () => gameOver("angry", "OUT", "조연호가 집으로 도망갔습니다")
+      },
+      {
+        label: "안마시고 연호랑 새피해야디!!",
+        onClick: () => {
+          setImage("happy");
+          setText("연호: \"역시 " + playerName + "은(는) 신인거 같다!!\"");
+          setChoices([{ label:"다음 💗", onClick: scene2 }]);
+        }
+      }
+    ]);
+  }
+
+  function scene2(){
+    setImage("normal");
+    setText(
+      "연호가 말하며 물었다.\n\n" +
+      "연호: \"" + playerName + " !! 혹띠 오늘 여노 집 데려다줄꼬얌??\""
+    );
+
+    setChoices([
+      {
+        label: "니집 니 혼자가 ㅋㅋ",
+        onClick: () => gameOver("angry", "사망", "조연호가 화나서 뒷발차기를 시전해 사망")
+      },
+      {
+        label: "당연히 데려다 줘야지 연호!!",
+        onClick: () => {
+          setImage("happy");
+          setText("연호: \"역시 " + playerName + "은(는) 띤인거 같다 !!\"");
+          setChoices([{ label:"다음 💗", onClick: scene3 }]);
+        }
+      }
+    ]);
+  }
+
+  function scene3(){
+    setImage("normal");
+    setText(
+      "연호집에 도착했다.\n\n" +
+      "연호: \"자기집에서 자고갈래?\""
+    );
+
+    setChoices([
+      {
+        label: "뭐라는거야..; 엄 없?",
+        onClick: () => gameOver("angry", "즉사", "조연호가 일주일 안씻은 몸냄새를 풍겨 당신은 즉사했습니다")
+      },
+      {
+        label: "여노 !! 너무 좋아 그럼 우리 사귀는거야?",
+        onClick: () => ending()
+      }
+    ]);
+  }
+
+  function ending(){
+    setImage("happy");
+    setFooter("");
+    setText(
+      "연호는 잠깐 멈칫하더니 웃어버렸다.\n\n" +
+      "연호: \"" + playerName + "… 너 진짜 뭐냐 ㅋㅋ\"\n\n" +
+      "엔딩.\n" +
+      "그렇게 대한민국의 인구수 한명이 추가됐다."
+    );
+    setChoices([{ label:"처음부터 다시 💞", onClick: showNameScreen }]);
+  }
+
+  // ✅ 게임오버: 연호 대사 같은 추가 문장 없음. 딱 결과 문장만.
+  function gameOver(imgKey, title, resultLine){
+    setImage(imgKey);
+    ovTitle.textContent = "☠ " + title;
+    ovText.textContent = resultLine;
+    overlay.style.display = "flex";
+  }
+
+  ovRetry.addEventListener("click", () => showNameScreen());
+  ovClose.addEventListener("click", () => overlay.style.display = "none");
+
+  portrait.onerror = () => {
+    setFooter("❌ 사진 로드 실패. assets 폴더/파일명(happy/normal/angry) + 확장자(.jpg/.png) 확인해줘.");
+  };
+
+  showNameScreen();
+})();
+</script>
+</body>
+</html>
